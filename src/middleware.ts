@@ -2,13 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { Redis } from "@upstash/redis";
 
 // Check if Upstash Redis is configured (production)
-const hasUpstash = !!(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+// Support both Vercel KV naming (UPSTASH_KV_*) and direct Upstash naming (UPSTASH_REDIS_*)
+const upstashUrl = process.env.UPSTASH_KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const upstashToken = process.env.UPSTASH_KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const hasUpstash = !!(upstashUrl && upstashToken);
 
 // Upstash Redis client (HTTP-based, works in Edge Runtime)
 const redis = hasUpstash
   ? new Redis({
-      url: process.env.UPSTASH_REDIS_REST_URL!,
-      token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+      url: upstashUrl!,
+      token: upstashToken!,
     })
   : null;
 

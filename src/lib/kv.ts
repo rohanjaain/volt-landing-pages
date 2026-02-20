@@ -16,7 +16,10 @@ Object.entries(DEMO_PAGES).forEach(([slug, url]) => {
 
 // Determine which Redis mode to use
 const hasLocalRedis = !!process.env.REDIS_URL;
-const hasUpstash = !!(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+// Support both Vercel KV naming (UPSTASH_KV_*) and direct Upstash naming (UPSTASH_REDIS_*)
+const upstashUrl = process.env.UPSTASH_KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const upstashToken = process.env.UPSTASH_KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const hasUpstash = !!(upstashUrl && upstashToken);
 
 type RedisMode = "local" | "upstash" | "memory";
 const mode: RedisMode = hasLocalRedis ? "local" : hasUpstash ? "upstash" : "memory";
@@ -31,8 +34,8 @@ if (mode === "local") {
 let upstashRedis: UpstashRedis | null = null;
 if (mode === "upstash") {
   upstashRedis = new UpstashRedis({
-    url: process.env.UPSTASH_REDIS_REST_URL!,
-    token: process.env.UPSTASH_REDIS_REST_TOKEN!,
+    url: upstashUrl!,
+    token: upstashToken!,
   });
 }
 
